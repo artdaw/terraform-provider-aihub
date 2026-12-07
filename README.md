@@ -13,8 +13,8 @@ LocalAI, SGLang, OpenRouter, Groq, Together, and more.** If it serves
 
 ## Status
 
-Phase 2 (current): `aihub_models` data source, `aihub_ollama_model` and
-`aihub_vllm_deployment` resources.
+Phase 3 (current): `aihub_models` data source; `aihub_ollama_model`,
+`aihub_vllm_deployment`, and `aihub_agent` resources.
 Pre-1.0, expect breaking changes; pin the version in your lock file.
 
 ## Quick start
@@ -92,6 +92,33 @@ output "qwen_base_url" {
 The provider waits until the server answers before the apply finishes.
 See [`docs/resources`](docs/resources) and [`examples/resources`](examples/resources).
 
+## Portable agents
+
+Define an agent once and resolve it against any backend. The agent lives
+in Terraform state: the provider checks that the endpoint serves the model
+and renders a chat-completions request template in `spec_json`.
+
+```hcl
+resource "aihub_agent" "reviewer" {
+  name          = "tf-reviewer"
+  model         = aihub_ollama_model.base.name
+  system_prompt = "You review Terraform code. Answer briefly."
+  temperature   = 0.2
+
+  tools = [{
+    name       = "read_file"
+    parameters = jsonencode({ type = "object", properties = { path = { type = "string" } } })
+  }]
+}
+
+output "reviewer" {
+  value = { url = aihub_agent.reviewer.base_url, request = jsondecode(aihub_agent.reviewer.spec_json) }
+}
+```
+
+Point the same definition at another backend with `provider = aihub.<alias>`
+— see [`examples/resources/aihub_agent`](examples/resources/aihub_agent/basic/main.tf).
+
 ## Supported backends
 
 | Backend   | base_url                              | Auth        |
@@ -112,7 +139,7 @@ Anything else speaking the OpenAI wire format: pass its base URL.
 - [x] **Phase 1** — skeleton + `aihub_models` data source (any endpoint)
 - [x] **Phase 2** — `aihub_ollama_model` resource (pull/create/remove models)
       and `aihub_vllm_deployment` resource (vLLM in Docker); backend package
-- [ ] **Phase 3** — portable `agent` resource (model + system prompt + tools),
+- [x] **Phase 3** — portable `aihub_agent` resource (model + system prompt + tools),
       resolved against any backend
 - [ ] **Phase 4** — fine-tuning jobs, LiteLLM gateway routing
 
