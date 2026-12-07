@@ -53,6 +53,8 @@ resources for real:
 - `aihub_fine_tuning_job`: needs `$OPENAI_API_KEY` and **costs money**.
   `examples/resources/aihub_fine_tuning_job/basic` trains on 10 examples
   (the API minimum). Destroy does not delete the fine-tuned model.
+- LiteLLM integration: needs a LiteLLM proxy with a database, Ollama, and
+  an OpenAI key. See `examples/integrations/litellm`.
 
 Run `terraform destroy` afterwards to remove the models and the container.
 

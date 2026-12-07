@@ -40,3 +40,7 @@ All provider arguments must be known at plan time.
 - [`aihub_vllm_deployment`](resources/vllm_deployment.md) — run vLLM in Docker.
 - [`aihub_agent`](resources/agent.md) — a portable agent, kept in Terraform state.
 - [`aihub_fine_tuning_job`](resources/fine_tuning_job.md) — a fine-tuning job on the OpenAI API.
+
+## Guides
+
+- [LiteLLM gateway routing](guides/litellm.md) — use aihub with the official LiteLLM provider.

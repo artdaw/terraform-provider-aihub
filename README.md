@@ -17,8 +17,9 @@ LocalAI, SGLang, OpenRouter, Groq, Together, and more.** If it serves
 
 ## Status
 
-Phase 3 (current): `aihub_models` data source; `aihub_ollama_model`,
-`aihub_vllm_deployment`, and `aihub_agent` resources.
+All roadmap phases are done: `aihub_models` data source; `aihub_ollama_model`,
+`aihub_vllm_deployment`, `aihub_agent`, and `aihub_fine_tuning_job`
+resources; LiteLLM routing through the official LiteLLM provider.
 Pre-1.0, expect breaking changes; pin the version in your lock file.
 
 ## Resources and data sources
@@ -154,6 +155,14 @@ resource "aihub_agent" "tf_answers" {
 }
 ```
 
+## LiteLLM gateway routing
+
+Use the official LiteLLM provider ([`BerriAI/litellm`](https://registry.terraform.io/providers/BerriAI/litellm/latest))
+for gateway routes, keys, and teams, and point an aihub provider alias at
+the gateway's `/v1` to list its models and define agents on its routes.
+See the [LiteLLM guide](docs/guides/litellm.md) and
+[`examples/integrations/litellm`](examples/integrations/litellm/main.tf).
+
 ## Supported backends
 
 | Backend   | base_url                              | Auth        |
@@ -176,7 +185,8 @@ Anything else speaking the OpenAI wire format: pass its base URL.
       and `aihub_vllm_deployment` resource (vLLM in Docker); backend package
 - [x] **Phase 3** — portable `aihub_agent` resource (model + system prompt + tools),
       resolved against any backend
-- [ ] **Phase 4** — fine-tuning jobs, LiteLLM gateway routing
+- [x] **Phase 4** — `aihub_fine_tuning_job` resource (OpenAI fine-tuning API);
+      LiteLLM gateway routing with the official `BerriAI/litellm` provider
 
 ## Authentication
 
