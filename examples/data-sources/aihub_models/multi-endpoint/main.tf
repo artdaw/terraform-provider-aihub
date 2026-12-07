@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     aihub = {
-      source = "registry.terraform.io/vuriable/aihub"
+      source = "registry.terraform.io/artdaw/aihub"
     }
   }
 }

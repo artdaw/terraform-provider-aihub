@@ -7,7 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 
-	"github.com/vuriable/terraform-provider-aihub/internal/provider"
+	"github.com/artdaw/terraform-provider-aihub/internal/provider"
 )
 
 // version is set by goreleaser via -ldflags "-X main.version=...".
@@ -19,7 +19,7 @@ func main() {
 	flag.Parse()
 
 	err := providerserver.Serve(context.Background(), provider.New(version), providerserver.ServeOpts{
-		Address: "registry.terraform.io/vuriable/aihub",
+		Address: "registry.terraform.io/artdaw/aihub",
 		Debug:   debug,
 	})
 	if err != nil {

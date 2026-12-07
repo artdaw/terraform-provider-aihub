@@ -1,4 +1,4 @@
-module github.com/vuriable/terraform-provider-aihub
+module github.com/artdaw/terraform-provider-aihub
 
 go 1.27.4
 

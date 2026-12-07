@@ -1,7 +1,7 @@
-# terraform-provider-aihub
+# Terraform- Provider AIHub
 
-[![CI](https://github.com/vuriable/terraform-provider-aihub/actions/workflows/ci.yml/badge.svg)](https://github.com/vuriable/terraform-provider-aihub/actions/workflows/ci.yml)
-[![Go Report Card](https://goreportcard.com/badge/github.com/vuriable/terraform-provider-aihub)](https://goreportcard.com/report/github.com/vuriable/terraform-provider-aihub)
+[![CI](https://github.com/artdaw/terraform-provider-aihub/actions/workflows/ci.yml/badge.svg)](https://github.com/artdaw/terraform-provider-aihub/actions/workflows/ci.yml)
+[![Go Report Card](https://goreportcard.com/badge/github.com/artdaw/terraform-provider-aihub)](https://goreportcard.com/report/github.com/artdaw/terraform-provider-aihub)
 ![Terraform](https://img.shields.io/badge/Terraform-Plugin--Framework-7B42BC)
 
 **One Terraform provider for every OpenAI-compatible AI endpoint.**
@@ -22,7 +22,7 @@ Pre-1.0, expect breaking changes; pin the version in your lock file.
 terraform {
   required_providers {
     aihub = {
-      source  = "registry.terraform.io/vuriable/aihub"
+      source  = "registry.terraform.io/artdaw/aihub"
       version = "~> 0.1.0"
     }
   }

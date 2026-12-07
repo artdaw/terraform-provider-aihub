@@ -20,7 +20,7 @@ Acceptance tests need a `terraform` binary on `PATH`.
    ```hcl
    provider_installation {
      dev_overrides {
-       "vuriable/aihub" = "/Users/you/go/bin"
+       "artdaw/aihub" = "/Users/you/go/bin"
      }
      direct {}
    }
