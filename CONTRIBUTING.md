@@ -9,9 +9,10 @@ Thanks for your interest!
   CI enforces all three.
 - Every resource or data source ships with: schema docs in `docs/`,
   an example under `examples/`, and acceptance tests behind `TF_ACC`.
-- Acceptance tests must use the in-process mock server pattern (see
-  `internal/provider/provider_test.go`); never make unauthenticated
-  billable API calls from CI.
+- Acceptance tests must use in-process fake servers (see
+  `internal/provider/*_test.go`: fake OpenAI, Ollama and Docker APIs);
+  never call real or billable APIs from CI.
+- A new resource starts with a spec in `docs/specs/`.
 
 ## Commit style
 

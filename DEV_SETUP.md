@@ -4,7 +4,7 @@
 
     make build    # writes ./terraform-provider-aihub
     make test     # unit tests
-    make testacc  # acceptance tests against an in-process mock server
+    make testacc  # acceptance tests against fake OpenAI, Ollama and Docker servers
 
 Acceptance tests need a `terraform` binary on `PATH`.
 
@@ -47,6 +47,9 @@ resources for real:
   Toolkit for GPUs. Run `terraform apply` in
   `examples/resources/aihub_vllm_deployment/basic`. The first apply pulls
   a large image and the model, so it can take many minutes.
+- `aihub_agent`: needs Ollama for the local agent and `$OPENAI_API_KEY` for
+  the cloud agent. Run `terraform apply` in
+  `examples/resources/aihub_agent/basic`, then read the `specs` output.
 
 Run `terraform destroy` afterwards to remove the models and the container.
 
@@ -59,6 +62,12 @@ The provider prints a `TF_REATTACH_PROVIDERS=...` line. Export it in the
 shell where you run `terraform`.
 
 ## Before publishing
+
+Check the release build first. This builds all archives into `dist/`
+(git ignores it) and publishes nothing:
+
+    goreleaser check
+    goreleaser release --snapshot --clean
 
 The Terraform Registry only accepts releases with a GPG-signed
 `SHA256SUMS` file. Follow the checklist at the end of `.goreleaser.yml`:

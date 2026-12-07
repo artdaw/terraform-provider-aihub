@@ -1,8 +1,12 @@
-# Terraform- Provider AIHub
+# Terraform Provider AIHub
 
 [![CI](https://github.com/artdaw/terraform-provider-aihub/actions/workflows/ci.yml/badge.svg)](https://github.com/artdaw/terraform-provider-aihub/actions/workflows/ci.yml)
 [![Go Report Card](https://goreportcard.com/badge/github.com/artdaw/terraform-provider-aihub)](https://goreportcard.com/report/github.com/artdaw/terraform-provider-aihub)
 ![Terraform](https://img.shields.io/badge/Terraform-Plugin--Framework-7B42BC)
+
+<p align="center">
+  <img src="docs/logo.png" alt="aihub" width="180"/>
+</p>
 
 **One Terraform provider for every OpenAI-compatible AI endpoint.**
 
@@ -16,6 +20,17 @@ LocalAI, SGLang, OpenRouter, Groq, Together, and more.** If it serves
 Phase 3 (current): `aihub_models` data source; `aihub_ollama_model`,
 `aihub_vllm_deployment`, and `aihub_agent` resources.
 Pre-1.0, expect breaking changes; pin the version in your lock file.
+
+## Resources and data sources
+
+| Name | Kind | What it does |
+|------|------|--------------|
+| [`aihub_models`](docs/data-sources/models.md) | data source | Lists the models an endpoint serves |
+| [`aihub_ollama_model`](docs/resources/ollama_model.md) | resource | Pulls a model, or creates one from a base model, on Ollama |
+| [`aihub_vllm_deployment`](docs/resources/vllm_deployment.md) | resource | Runs a vLLM server as a Docker container |
+| [`aihub_agent`](docs/resources/agent.md) | resource | A portable agent kept in Terraform state |
+
+Provider arguments are in [`docs/index.md`](docs/index.md).
 
 ## Quick start
 
@@ -152,16 +167,18 @@ The `env` map of `aihub_vllm_deployment` is also `Sensitive`; pass
 
 ## Development
 
-Requires Go and Terraform 1.11+. `aihub_vllm_deployment` needs a Docker
+Requires Go and Terraform. Tested with Terraform 1.5.7 and the latest
+release. `aihub_vllm_deployment` needs a Docker
 Engine (and the NVIDIA Container Toolkit for GPUs); `aihub_ollama_model`
 needs an Ollama server.
 
     make build   # compile the provider binary
     make test    # unit tests
-    make testacc # acceptance tests (in-process mock server; safe & free)
+    make testacc # acceptance tests against fake OpenAI, Ollama and Docker servers (no network, free)
 
 Use `dev_overrides` in `~/.terraformrc` to try local builds without
-publishing — see [DEV_SETUP.md](DEV_SETUP.md).
+publishing — see [DEV_SETUP.md](DEV_SETUP.md). Contribution rules are in
+[CONTRIBUTING.md](CONTRIBUTING.md); design specs are in [`docs/specs`](docs/specs).
 
 ## License
 
