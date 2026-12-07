@@ -2,18 +2,12 @@ package provider
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
-	"net/http"
-	"sort"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
-
-const maxResponseBytes = 10 << 20
 
 var (
 	_ datasource.DataSource              = &modelsDataSource{}
@@ -38,13 +32,6 @@ type modelModel struct {
 	ID      types.String `tfsdk:"id"`
 	OwnedBy types.String `tfsdk:"owned_by"`
 	Created types.Int64  `tfsdk:"created"`
-}
-
-// apiModel mirrors one entry of the OpenAI GET /models response.
-type apiModel struct {
-	ID      string `json:"id"`
-	OwnedBy string `json:"owned_by"`
-	Created int64  `json:"created"`
 }
 
 func (d *modelsDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -87,14 +74,14 @@ func (d *modelsDataSource) Configure(_ context.Context, req datasource.Configure
 }
 
 func (d *modelsDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
-	models, err := listModels(ctx, d.client)
+	models, err := d.client.OpenAI.ListModels(ctx)
 	if err != nil {
 		resp.Diagnostics.AddError("Cannot list models", err.Error())
 		return
 	}
 
 	state := modelsDataSourceModel{
-		ID:     types.StringValue(d.client.BaseURL),
+		ID:     types.StringValue(d.client.OpenAI.BaseURL),
 		Models: make([]modelModel, 0, len(models)),
 	}
 	for _, m := range models {
@@ -105,44 +92,4 @@ func (d *modelsDataSource) Read(ctx context.Context, _ datasource.ReadRequest, r
 		})
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
-}
-
-func listModels(ctx context.Context, c *Client) ([]apiModel, error) {
-	url := c.BaseURL + "/models"
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Accept", "application/json")
-	if c.APIKey != "" {
-		req.Header.Set("Authorization", "Bearer "+c.APIKey)
-	}
-
-	res, err := c.HTTP.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("GET %s: %w", url, err)
-	}
-	defer res.Body.Close()
-
-	body, err := io.ReadAll(io.LimitReader(res.Body, maxResponseBytes))
-	if err != nil {
-		return nil, fmt.Errorf("GET %s: reading body: %w", url, err)
-	}
-	if res.StatusCode < 200 || res.StatusCode > 299 {
-		snippet := body
-		if len(snippet) > 512 {
-			snippet = snippet[:512]
-		}
-		return nil, fmt.Errorf("GET %s: HTTP %d: %s", url, res.StatusCode, snippet)
-	}
-
-	var payload struct {
-		Data []apiModel `json:"data"`
-	}
-	if err := json.Unmarshal(body, &payload); err != nil {
-		return nil, fmt.Errorf("GET %s: decoding response: %w", url, err)
-	}
-	// Endpoints do not guarantee order; sort so plans stay stable.
-	sort.Slice(payload.Data, func(i, j int) bool { return payload.Data[i].ID < payload.Data[j].ID })
-	return payload.Data, nil
 }

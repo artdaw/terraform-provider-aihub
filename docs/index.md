@@ -23,3 +23,18 @@ data "aihub_models" "local" {}
   `https://api.openai.com/v1`.
 - `api_key` (String, Optional, Sensitive) — Bearer token. Defaults to
   `$OPENAI_API_KEY`. Local servers can omit it.
+- `ollama_url` (String, Optional) — Native Ollama API URL (`/api/*`), used
+  by `aihub_ollama_model`. Defaults to `base_url` without a trailing `/v1`.
+- `docker_host` (String, Optional) — Docker Engine API, used by
+  `aihub_vllm_deployment`: `unix:///path` or `tcp://host:port` (plain HTTP;
+  TLS and `ssh://` are not supported). Defaults to `$DOCKER_HOST`, then
+  `unix:///var/run/docker.sock`. It is checked only when a vLLM deployment
+  is used.
+
+All provider arguments must be known at plan time.
+
+## Resources and data sources
+
+- [`aihub_models`](data-sources/models.md) — list the models of the endpoint.
+- [`aihub_ollama_model`](resources/ollama_model.md) — pull or create a model on Ollama.
+- [`aihub_vllm_deployment`](resources/vllm_deployment.md) — run vLLM in Docker.

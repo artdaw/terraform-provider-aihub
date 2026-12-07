@@ -36,6 +36,20 @@ Acceptance tests need a `terraform` binary on `PATH`.
 
 Remove the `dev_overrides` block to go back to registry builds.
 
+## Try the resources against real servers
+
+The acceptance tests use fake Ollama and Docker servers. To check the
+resources for real:
+
+- `aihub_ollama_model`: start Ollama (`ollama serve`), then run
+  `terraform apply` in `examples/resources/aihub_ollama_model/basic`.
+- `aihub_vllm_deployment`: needs a Docker Engine, and the NVIDIA Container
+  Toolkit for GPUs. Run `terraform apply` in
+  `examples/resources/aihub_vllm_deployment/basic`. The first apply pulls
+  a large image and the model, so it can take many minutes.
+
+Run `terraform destroy` afterwards to remove the models and the container.
+
 ## Debug with delve
 
     go build -gcflags="all=-N -l" -o terraform-provider-aihub

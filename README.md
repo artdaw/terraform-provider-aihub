@@ -13,7 +13,8 @@ LocalAI, SGLang, OpenRouter, Groq, Together, and more.** If it serves
 
 ## Status
 
-Phase 1 (current): provider skeleton + `aihub_models` data source.
+Phase 2 (current): `aihub_models` data source, `aihub_ollama_model` and
+`aihub_vllm_deployment` resources.
 Pre-1.0, expect breaking changes; pin the version in your lock file.
 
 ## Quick start
@@ -52,6 +53,45 @@ provider "aihub" {
 Multiple endpoints in one configuration? Use provider aliases — see
 [`examples/data-sources/aihub_models/multi-endpoint`](examples/data-sources/aihub_models/multi-endpoint/main.tf).
 
+## Manage local model servers
+
+Pull models and build custom models on Ollama:
+
+```hcl
+provider "aihub" {
+  base_url = "http://localhost:11434/v1" # ollama_url defaults to http://localhost:11434
+}
+
+resource "aihub_ollama_model" "base" {
+  name = "llama3.2:1b"
+}
+
+resource "aihub_ollama_model" "reviewer" {
+  name       = "tf-reviewer"
+  from       = aihub_ollama_model.base.name
+  system     = "You review Terraform code. Answer briefly."
+  parameters = jsonencode({ temperature = 0.2 })
+}
+```
+
+Run a vLLM server as a Docker container:
+
+```hcl
+resource "aihub_vllm_deployment" "qwen" {
+  name  = "qwen"
+  model = "Qwen/Qwen2.5-0.5B-Instruct"
+  port  = 8000
+  env   = { HF_TOKEN = var.hf_token }
+}
+
+output "qwen_base_url" {
+  value = aihub_vllm_deployment.qwen.base_url # http://localhost:8000/v1
+}
+```
+
+The provider waits until the server answers before the apply finishes.
+See [`docs/resources`](docs/resources) and [`examples/resources`](examples/resources).
+
 ## Supported backends
 
 | Backend   | base_url                              | Auth        |
@@ -70,8 +110,8 @@ Anything else speaking the OpenAI wire format: pass its base URL.
 ## Roadmap
 
 - [x] **Phase 1** — skeleton + `aihub_models` data source (any endpoint)
-- [ ] **Phase 2** — `ollama_model` resource (pull/remove models, Modelfiles)
-      and `vllm_deployment` resource; backend interface
+- [x] **Phase 2** — `aihub_ollama_model` resource (pull/create/remove models)
+      and `aihub_vllm_deployment` resource (vLLM in Docker); backend package
 - [ ] **Phase 3** — portable `agent` resource (model + system prompt + tools),
       resolved against any backend
 - [ ] **Phase 4** — fine-tuning jobs, LiteLLM gateway routing
@@ -80,10 +120,14 @@ Anything else speaking the OpenAI wire format: pass its base URL.
 
 The `api_key` attribute is `Sensitive`. Prefer the `OPENAI_API_KEY`
 environment variable or a `sensitive` variable over hardcoding.
+The `env` map of `aihub_vllm_deployment` is also `Sensitive`; pass
+`HF_TOKEN` there for gated Hugging Face models.
 
 ## Development
 
-Requires Go and Terraform 1.11+.
+Requires Go and Terraform 1.11+. `aihub_vllm_deployment` needs a Docker
+Engine (and the NVIDIA Container Toolkit for GPUs); `aihub_ollama_model`
+needs an Ollama server.
 
     make build   # compile the provider binary
     make test    # unit tests
