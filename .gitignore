@@ -1,6 +1,7 @@
 # Build output
 terraform-provider-aihub
 terraform-provider-aihub_*
+dist/
 *.exe
 
 # Go / test artifacts
