@@ -1,0 +1,9 @@
+terraform-provider-aihub
+Copyright 2026 vuriable
+
+This product includes software developed at the
+HashiCorp Terraform Plugin Framework (MPL-2.0),
+used via the github.com/hashicorp/terraform-plugin-framework module.
+
+Inspired by the architecture of the Anthropic Terraform provider
+(Apache-2.0); no code copied.

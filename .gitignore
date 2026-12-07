@@ -1,0 +1,21 @@
+# Build output
+terraform-provider-aihub
+terraform-provider-aihub_*
+*.exe
+
+# Go / test artifacts
+*.test
+*.out
+coverage.txt
+
+# Local env & IDE
+.envrc
+.idea/
+.vscode/
+.DS_Store
+
+# Terraform scratch state when testing examples
+.terraform/
+.terraform.lock.hcl
+*.tfstate*
+crash.log
