@@ -20,16 +20,20 @@ type Model struct {
 	Created int64  `json:"created"`
 }
 
-// ListModels returns the models of the endpoint, sorted by ID.
-func (c *OpenAI) ListModels(ctx context.Context) ([]Model, error) {
+func (c *OpenAI) header() http.Header {
 	hdr := http.Header{}
 	if c.APIKey != "" {
 		hdr.Set("Authorization", "Bearer "+c.APIKey)
 	}
+	return hdr
+}
+
+// ListModels returns the models of the endpoint, sorted by ID.
+func (c *OpenAI) ListModels(ctx context.Context) ([]Model, error) {
 	var payload struct {
 		Data []Model `json:"data"`
 	}
-	if err := doJSON(ctx, c.HTTP, http.MethodGet, c.BaseURL+"/models", hdr, nil, &payload); err != nil {
+	if err := doJSON(ctx, c.HTTP, http.MethodGet, c.BaseURL+"/models", c.header(), nil, &payload); err != nil {
 		return nil, err
 	}
 	// Endpoints do not guarantee order; sort so plans stay stable.

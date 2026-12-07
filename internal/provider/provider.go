@@ -194,6 +194,7 @@ func (p *aihubProvider) Resources(_ context.Context) []func() resource.Resource 
 		NewOllamaModelResource,
 		NewVLLMDeploymentResource,
 		NewAgentResource,
+		NewFineTuningJobResource,
 	}
 }
 

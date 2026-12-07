@@ -35,24 +35,31 @@ func IsNotFound(err error) bool {
 // send performs the request and returns the response for 2xx codes.
 // The caller must close the body. Other codes return a *StatusError.
 func send(ctx context.Context, hc *http.Client, method, url string, hdr http.Header, in any) (*http.Response, error) {
-	var body io.Reader
-	if in != nil {
-		b, err := json.Marshal(in)
-		if err != nil {
-			return nil, err
-		}
-		body = bytes.NewReader(b)
+	if in == nil {
+		return sendBody(ctx, hc, method, url, hdr, nil, "")
 	}
+	b, err := json.Marshal(in)
+	if err != nil {
+		return nil, err
+	}
+	return sendBody(ctx, hc, method, url, hdr, bytes.NewReader(b), "application/json")
+}
+
+// sendBody is send with a raw body and content type (empty for no body).
+func sendBody(ctx context.Context, hc *http.Client, method, url string, hdr http.Header, body io.Reader, contentType string) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, method, url, body)
 	if err != nil {
 		return nil, err
+	}
+	if s, ok := body.(sizedReader); ok {
+		req.ContentLength = s.n
 	}
 	for k, v := range hdr {
 		req.Header[k] = v
 	}
 	req.Header.Set("Accept", "application/json")
-	if in != nil {
-		req.Header.Set("Content-Type", "application/json")
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
 	}
 
 	res, err := hc.Do(req)
@@ -65,6 +72,12 @@ func send(ctx context.Context, hc *http.Client, method, url string, hdr http.Hea
 	defer res.Body.Close()
 	snippet, _ := io.ReadAll(io.LimitReader(res.Body, 512))
 	return nil, &StatusError{Method: method, URL: url, Code: res.StatusCode, Body: string(snippet)}
+}
+
+// sizedReader is a body with a known length, sent as Content-Length.
+type sizedReader struct {
+	io.Reader
+	n int64
 }
 
 // doJSON sends the request and decodes a JSON response into out (if not nil).
@@ -121,4 +134,9 @@ func doStream(ctx context.Context, hc *http.Client, method, url string, in any) 
 		return "", fmt.Errorf("%s %s: reading stream: %w", method, url, err)
 	}
 	return last, nil
+}
+
+// decodeLimited decodes a JSON response body, read up to maxResponseBytes.
+func decodeLimited(res *http.Response, out any) error {
+	return json.NewDecoder(io.LimitReader(res.Body, maxResponseBytes)).Decode(out)
 }

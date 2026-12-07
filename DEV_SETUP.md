@@ -50,6 +50,9 @@ resources for real:
 - `aihub_agent`: needs Ollama for the local agent and `$OPENAI_API_KEY` for
   the cloud agent. Run `terraform apply` in
   `examples/resources/aihub_agent/basic`, then read the `specs` output.
+- `aihub_fine_tuning_job`: needs `$OPENAI_API_KEY` and **costs money**.
+  `examples/resources/aihub_fine_tuning_job/basic` trains on 10 examples
+  (the API minimum). Destroy does not delete the fine-tuned model.
 
 Run `terraform destroy` afterwards to remove the models and the container.
 

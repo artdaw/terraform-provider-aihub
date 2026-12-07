@@ -29,6 +29,7 @@ Pre-1.0, expect breaking changes; pin the version in your lock file.
 | [`aihub_ollama_model`](docs/resources/ollama_model.md) | resource | Pulls a model, or creates one from a base model, on Ollama |
 | [`aihub_vllm_deployment`](docs/resources/vllm_deployment.md) | resource | Runs a vLLM server as a Docker container |
 | [`aihub_agent`](docs/resources/agent.md) | resource | A portable agent kept in Terraform state |
+| [`aihub_fine_tuning_job`](docs/resources/fine_tuning_job.md) | resource | Runs a fine-tuning job on the OpenAI fine-tuning API |
 
 Provider arguments are in [`docs/index.md`](docs/index.md).
 
@@ -133,6 +134,25 @@ output "reviewer" {
 
 Point the same definition at another backend with `provider = aihub.<alias>`
 — see [`examples/resources/aihub_agent`](examples/resources/aihub_agent/basic/main.tf).
+
+## Fine-tuning
+
+Fine-tune a model on the OpenAI fine-tuning API and use the result in an
+agent. Each new job is billed, so review the plan: changing the training
+file content starts a new job. Destroy keeps the fine-tuned model.
+
+```hcl
+resource "aihub_fine_tuning_job" "tf_answers" {
+  model         = "gpt-4o-mini-2024-07-18"
+  training_file = "${path.module}/training.jsonl"
+  n_epochs      = 3
+}
+
+resource "aihub_agent" "tf_answers" {
+  name  = "tf-answers"
+  model = aihub_fine_tuning_job.tf_answers.fine_tuned_model
+}
+```
 
 ## Supported backends
 

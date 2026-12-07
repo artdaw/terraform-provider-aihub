@@ -39,3 +39,4 @@ All provider arguments must be known at plan time.
 - [`aihub_ollama_model`](resources/ollama_model.md) — pull or create a model on Ollama.
 - [`aihub_vllm_deployment`](resources/vllm_deployment.md) — run vLLM in Docker.
 - [`aihub_agent`](resources/agent.md) — a portable agent, kept in Terraform state.
+- [`aihub_fine_tuning_job`](resources/fine_tuning_job.md) — a fine-tuning job on the OpenAI API.
