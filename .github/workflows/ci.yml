@@ -20,6 +20,11 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # Install Terraform once; otherwise each acceptance test downloads it.
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+
       - name: Check formatting
         run: |
           unformatted=$(gofmt -l .)
