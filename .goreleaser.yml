@@ -52,7 +52,7 @@ signs:
 release:
   mode: keep-existing
   draft: false
-  prerelease: auto   # 0.x versions are flagged pre-release
+  prerelease: auto   # only tags with a suffix (v1.0.0-rc1) are pre-releases
   extra_files:
     - glob: terraform-registry-manifest.json
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
