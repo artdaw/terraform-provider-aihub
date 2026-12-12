@@ -27,36 +27,32 @@ archives:
 
 checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_SHA256SUMS"
+  extra_files:
+    - glob: terraform-registry-manifest.json
+      name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
+
+# The Terraform Registry needs a GPG signature of the checksum file.
+# GPG_FINGERPRINT and GPG_PASSPHRASE come from the release workflow.
+signs:
+  - artifacts: checksum
+    stdin: "{{ .Env.GPG_PASSPHRASE }}"
+    args:
+      - "--batch"
+      - "--pinentry-mode"
+      - "loopback"
+      - "--passphrase-fd"
+      - "0"
+      - "--local-user"
+      - "{{ .Env.GPG_FINGERPRINT }}"
+      - "--output"
+      - "${signature}"
+      - "--detach-sign"
+      - "${artifact}"
 
 release:
   mode: keep-existing
   draft: false
   prerelease: auto   # 0.x versions are flagged pre-release
-
-# ---------------------------------------------------------------------
-# HOW TO PUBLISH TO THE REGISTRY (checklist, after your first tag):
-#
-#   1. Generate a GPG key:  gpg --full-generate-key  (RSA 4096)
-#   2. Export the public key and upload it at
-#      https://registry.terraform.io/settings/gpg-keys
-#   3. Put the ASCII-armored PRIVATE key in a repo secret
-#      named GPG_PRIVATE_KEY (and its passphrase in GPG_PASSPHRASE).
-#   4. Add to the goreleaser job env:
-#        GPG_FINGERPRINT: {{ .Env.GPG_FINGERPRINT }}
-#      and to .goreleaser.yml:
-#        gitea/release "signs" the checksum file:
-#        signs:
-#          - artifacts: checksum
-#            cmd: gpg
-#            args:
-#              - "--batch"
-#              - "-u"
-#              - "{{ .Env.GPG_FINGERPRINT }}"
-#              - "--output"
-#              - "${signature}"
-#              - "--detach-sign"
-#              - "${artifact}"
-#   5. Tag a release (v0.1.0) and confirm binaries + SHA256SUMS in the
-#      GitHub release, then submit the provider at
-#      https://registry.terraform.io/publish/provider
-# =====================================================================
+  extra_files:
+    - glob: terraform-registry-manifest.json
+      name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"

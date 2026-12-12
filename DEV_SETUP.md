@@ -75,8 +75,22 @@ Check the release build first. This builds all archives into `dist/`
     goreleaser release --snapshot --clean
 
 The Terraform Registry only accepts releases with a GPG-signed
-`SHA256SUMS` file. Follow the checklist at the end of `.goreleaser.yml`:
-create a GPG key, upload the public key to the registry, store the
-private key as a repository secret, and enable the `signs` block.
-Then push a `v0.1.0` tag and submit the repository at
-https://registry.terraform.io/publish/provider.
+`SHA256SUMS` file and a `manifest.json` that names the plugin protocol
+(`terraform-registry-manifest.json`, protocol 6). The release workflow
+does both. It needs two repository secrets: `GPG_PRIVATE_KEY` (the
+ASCII-armored private key) and `GPG_PASSPHRASE`.
+
+To test signing locally with the release key:
+
+    export GPG_FINGERPRINT=<key fingerprint>
+    export GPG_PASSPHRASE="$(security find-generic-password -a terraform-provider-aihub -s aihub-release-gpg-passphrase -w)"
+    goreleaser release --snapshot --clean
+
+## Releasing
+
+1. Push a tag: `git tag v0.1.0 && git push origin v0.1.0`. The release
+   workflow publishes the GitHub release.
+2. Once: upload the public key (`gpg --armor --export <fingerprint>`) at
+   https://registry.terraform.io/settings/gpg-keys, then submit the
+   repository at https://registry.terraform.io/publish/provider.
+   The Registry reads later tags by itself.
