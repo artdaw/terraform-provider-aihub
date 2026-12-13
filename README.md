@@ -15,13 +15,6 @@ any OpenAI-compatible backend: **Ollama, vLLM, LM Studio, llama.cpp,
 LocalAI, SGLang, OpenRouter, Groq, Together, and more.** If it serves
 `GET /v1/models` and `/v1/chat/completions`, this provider can drive it.
 
-## Status
-
-All roadmap phases are done: `aihub_models` data source; `aihub_ollama_model`,
-`aihub_vllm_deployment`, `aihub_agent`, and `aihub_fine_tuning_job`
-resources; LiteLLM routing through the official LiteLLM provider.
-Pre-1.0, expect breaking changes; pin the version in your lock file.
-
 ## Resources and data sources
 
 | Name | Kind | What it does |
@@ -69,6 +62,21 @@ provider "aihub" {
 
 Multiple endpoints in one configuration? Use provider aliases — see
 [`examples/data-sources/aihub_models/multi-endpoint`](examples/data-sources/aihub_models/multi-endpoint/main.tf).
+
+## Examples
+
+| Example | Description |
+| --- | --- |
+| [`data-sources/aihub_models/basic`](examples/data-sources/aihub_models/basic) | List the models of a local Ollama server. No key needed. |
+| [`data-sources/aihub_models/multi-endpoint`](examples/data-sources/aihub_models/multi-endpoint) | List models from OpenAI and Ollama at the same time with provider aliases. |
+| [`resources/aihub_ollama_model/basic`](examples/resources/aihub_ollama_model/basic) | Pull a model into Ollama and build a custom model with its own system prompt. |
+| [`resources/aihub_vllm_deployment/basic`](examples/resources/aihub_vllm_deployment/basic) | Run a vLLM server in Docker and wait until it serves the model. |
+| [`resources/aihub_agent/basic`](examples/resources/aihub_agent/basic) | One agent definition with a tool, checked against Ollama and OpenAI. |
+| [`resources/aihub_fine_tuning_job/basic`](examples/resources/aihub_fine_tuning_job/basic) | Upload training data, start an OpenAI fine-tuning job, and use the result in an agent. Paid. |
+| [`integrations/litellm`](examples/integrations/litellm) | Route an Ollama model through a LiteLLM gateway with the official LiteLLM provider. |
+| [`teams/smm`](examples/teams/smm) | A team of five agents on five vendors' models (OpenRouter) that writes posts for X and LinkedIn, with a Python runner. |
+
+[`examples/README.md`](examples/README.md) explains step by step how the team example works.
 
 ## Manage local model servers
 
