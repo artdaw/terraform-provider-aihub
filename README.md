@@ -65,8 +65,17 @@ Multiple endpoints in one configuration? Use provider aliases — see
 
 ## Examples
 
+> [!TIP]
+> **Start with the agent team: [`teams/smm`](examples/teams/smm).**
+> Five agents on five vendors' models (Claude, Gemini, Grok, GPT, DeepSeek) through one OpenRouter key.
+> A lead plans and delegates; a researcher, an X writer, a LinkedIn writer, and an editor do the work.
+> Terraform defines the team and checks every model; a small Python runner runs it.
+> Tested with real models; one run costs about $0.15-0.20.
+> [`examples/README.md`](examples/README.md) explains step by step how it works.
+
 | Example | Description |
 | --- | --- |
+| ⭐ **[`teams/smm`](examples/teams/smm)** | **A team of five agents on five vendors' models (OpenRouter) that writes posts for X and LinkedIn, with a Python runner.** |
 | [`data-sources/aihub_models/basic`](examples/data-sources/aihub_models/basic) | List the models of a local Ollama server. No key needed. |
 | [`data-sources/aihub_models/multi-endpoint`](examples/data-sources/aihub_models/multi-endpoint) | List models from OpenAI and Ollama at the same time with provider aliases. |
 | [`resources/aihub_ollama_model/basic`](examples/resources/aihub_ollama_model/basic) | Pull a model into Ollama and build a custom model with its own system prompt. |
@@ -74,9 +83,6 @@ Multiple endpoints in one configuration? Use provider aliases — see
 | [`resources/aihub_agent/basic`](examples/resources/aihub_agent/basic) | One agent definition with a tool, checked against Ollama and OpenAI. |
 | [`resources/aihub_fine_tuning_job/basic`](examples/resources/aihub_fine_tuning_job/basic) | Upload training data, start an OpenAI fine-tuning job, and use the result in an agent. Paid. |
 | [`integrations/litellm`](examples/integrations/litellm) | Route an Ollama model through a LiteLLM gateway with the official LiteLLM provider. |
-| [`teams/smm`](examples/teams/smm) | A team of five agents on five vendors' models (OpenRouter) that writes posts for X and LinkedIn, with a Python runner. |
-
-[`examples/README.md`](examples/README.md) explains step by step how the team example works.
 
 ## Manage local model servers
 
