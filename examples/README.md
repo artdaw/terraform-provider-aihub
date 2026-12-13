@@ -39,7 +39,12 @@ This split gives you:
 
 ```text
 teams/smm/
-├── main.tf                     # variables, provider, members map, agents, output
+├── terraform.tf                # Terraform and provider version constraints
+├── providers.tf                # the aihub provider, pointed at OpenRouter
+├── variables.tf                # API key, brand, custom prompts
+├── locals.tf                   # the members map and the rendered prompts
+├── main.tf                     # the agents
+├── outputs.tf                  # the team output for the runner
 ├── prompts/
 │   ├── lead.md.tftpl           # system prompt templates, one per role
 │   ├── researcher.md.tftpl
@@ -67,7 +72,7 @@ All requests go through OpenRouter, so one API key covers all five vendors.
 
 ### Step 1. The members map
 
-`local.members` in `main.tf` is the single list of the team.
+`local.members` in `locals.tf` is the single list of the team.
 Each entry has a model, a temperature, a `max_tokens` limit, and a one-line job:
 
 ```hcl
@@ -246,7 +251,7 @@ That is why the members now have limits of 3000-6000, and why the runner reports
 ## Security
 
 - Terraform reads the key from `TF_VAR_openrouter_api_key`. `team.py` reads it from `OPENROUTER_API_KEY`.
-- The key is not in any file: not in `main.tf`, not in the state, and not in `team.json`.
+- The key is not in any file: not in the `.tf` files, not in the state, and not in `team.json`.
   Terraform does not save provider settings in the state.
 - `team.py` adds the `Authorization` header only when the host is `openrouter.ai`.
   If you point an agent at another endpoint, the key does not go there.

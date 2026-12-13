@@ -15,7 +15,7 @@ For a step-by-step explanation of how the example works, read [examples/README.m
 | `linkedin_writer` | `openai/gpt-5.6-luna` | Writes one LinkedIn post (120-250 words) |
 | `editor` | `deepseek/deepseek-v4.1-flash` | Checks each draft: limits, banned words, facts, voice, call to action |
 
-To change a model, edit `local.members` or `local.lead` in `main.tf`.
+To change a model, edit `local.members` or `local.lead` in `locals.tf`.
 Use the IDs from `https://openrouter.ai/api/v1/models`. The lead needs a model with reliable tool calls.
 
 ## System prompts
