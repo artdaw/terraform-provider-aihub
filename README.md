@@ -187,6 +187,10 @@ Anything else speaking the OpenAI wire format: pass its base URL.
       resolved against any backend
 - [x] **Phase 4** — `aihub_fine_tuning_job` resource (OpenAI fine-tuning API);
       LiteLLM gateway routing with the official `BerriAI/litellm` provider
+- [ ] **Phase 5** — operate: `metrics_url` on `aihub_vllm_deployment`, model prices
+      in `aihub_models`, and guides for observability (Prometheus, Grafana, Langfuse)
+      and for budgets and access with the official OpenRouter, OpenAI and LiteLLM
+      providers ([spec](docs/specs/phase5-operate.md))
 
 ## Authentication
 
