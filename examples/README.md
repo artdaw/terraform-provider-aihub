@@ -1,7 +1,13 @@
 # Examples
 
+> [!TIP]
+> **Start with the agent team: [`teams/smm`](teams/smm).**
+> Five agents on five vendors' models through one OpenRouter key write posts for X and LinkedIn.
+> [How it works](#how-the-smm-team-example-works) is explained below, step by step.
+
 | Folder | What it shows |
 | --- | --- |
+| ⭐ **[`teams/smm`](teams/smm)** | **A team of five agents that writes posts for X and LinkedIn** |
 | [`data-sources/aihub_models/basic`](data-sources/aihub_models/basic) | List the models of a local Ollama server |
 | [`data-sources/aihub_models/multi-endpoint`](data-sources/aihub_models/multi-endpoint) | List models from two endpoints with provider aliases |
 | [`resources/aihub_ollama_model/basic`](resources/aihub_ollama_model/basic) | Pull a model and create a custom model on Ollama |
@@ -9,7 +15,6 @@
 | [`resources/aihub_fine_tuning_job/basic`](resources/aihub_fine_tuning_job/basic) | Start an OpenAI fine-tuning job (paid) |
 | [`resources/aihub_agent/basic`](resources/aihub_agent/basic) | One agent definition on two backends |
 | [`integrations/litellm`](integrations/litellm) | Route models through a LiteLLM gateway |
-| [`teams/smm`](teams/smm) | A team of five agents that writes posts for X and LinkedIn |
 
 The rest of this file explains in detail how the team example works.
 
