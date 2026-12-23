@@ -12,7 +12,7 @@ Use it together with aihub:
 | Pull or build the model on Ollama | aihub | `aihub_ollama_model` |
 | Run vLLM | aihub | `aihub_vllm_deployment` |
 | Route a gateway model name to a backend | litellm | `litellm_model` |
-| Keys, teams, budgets, fallbacks | litellm | `litellm_key`, `litellm_team`, ... |
+| Keys, teams, budgets ([guide](budgets-and-access.md)), fallbacks | litellm | `litellm_key`, `litellm_team`, ... |
 | List what the gateway serves | aihub (gateway alias) | `aihub_models` |
 | Define an agent on a gateway route | aihub (gateway alias) | `aihub_agent` |
 

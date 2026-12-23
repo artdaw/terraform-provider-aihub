@@ -68,6 +68,9 @@ To make a run cheaper, use a cheaper lead (for example `anthropic/claude-haiku-5
 use an editor that does not reason, or set a lower `MAX_ROUNDS` in `team.py`.
 Check the real cost on the OpenRouter activity page.
 
+For one key and one daily spend limit per agent, use
+[`integrations/budgets/openrouter`](../../integrations/budgets/openrouter).
+
 ## Add a member
 
 1. Add an entry to `local.members`.
