@@ -29,9 +29,15 @@ type modelsDataSourceModel struct {
 }
 
 type modelModel struct {
-	ID      types.String `tfsdk:"id"`
-	OwnedBy types.String `tfsdk:"owned_by"`
-	Created types.Int64  `tfsdk:"created"`
+	ID      types.String  `tfsdk:"id"`
+	OwnedBy types.String  `tfsdk:"owned_by"`
+	Created types.Int64   `tfsdk:"created"`
+	Pricing *modelPricing `tfsdk:"pricing"`
+}
+
+type modelPricing struct {
+	Prompt     types.String `tfsdk:"prompt"`
+	Completion types.String `tfsdk:"completion"`
 }
 
 func (d *modelsDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -54,6 +60,14 @@ func (d *modelsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 						"id":       schema.StringAttribute{Computed: true, Description: "Model identifier."},
 						"owned_by": schema.StringAttribute{Computed: true, Description: "Owner, if the endpoint reports one."},
 						"created":  schema.Int64Attribute{Computed: true, Description: "Unix creation time, if the endpoint reports one."},
+						"pricing": schema.SingleNestedAttribute{
+							Computed:    true,
+							Description: "Token prices. Null if the endpoint does not report them.",
+							Attributes: map[string]schema.Attribute{
+								"prompt":     schema.StringAttribute{Computed: true, Description: "USD per input token, as the endpoint reports it."},
+								"completion": schema.StringAttribute{Computed: true, Description: "USD per output token, as the endpoint reports it."},
+							},
+						},
 					},
 				},
 			},
@@ -85,10 +99,18 @@ func (d *modelsDataSource) Read(ctx context.Context, _ datasource.ReadRequest, r
 		Models: make([]modelModel, 0, len(models)),
 	}
 	for _, m := range models {
+		var pricing *modelPricing
+		if m.Pricing != nil {
+			pricing = &modelPricing{
+				Prompt:     types.StringPointerValue(m.Pricing.Prompt),
+				Completion: types.StringPointerValue(m.Pricing.Completion),
+			}
+		}
 		state.Models = append(state.Models, modelModel{
 			ID:      types.StringValue(m.ID),
 			OwnedBy: types.StringValue(m.OwnedBy),
 			Created: types.Int64Value(m.Created),
+			Pricing: pricing,
 		})
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
