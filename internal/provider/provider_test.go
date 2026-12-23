@@ -108,3 +108,39 @@ func TestAccModelsDataSource_badKey(t *testing.T) {
 		}},
 	})
 }
+
+// OpenRouter reports prices as strings; a model without prices gets a null pricing.
+func TestAccModelsDataSource_pricing(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprint(w, `{"data":[
+			{"id":"free","owned_by":"org"},
+			{"id":"paid","pricing":{"prompt":"0.00000200","completion":"0.000010","request":"0"}}
+		]}`)
+	}))
+	t.Cleanup(srv.Close)
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{{
+			Config: testAccConfig(srv.URL+"/v1", "") + `
+locals {
+  prices = { for m in data.aihub_models.test.models : m.id => m.pricing }
+}
+
+output "free_is_null" {
+  value = local.prices["free"] == null
+}
+
+output "max_call_usd" {
+  value = 3000 * tonumber(local.prices["paid"].completion)
+}
+`,
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckNoResourceAttr("data.aihub_models.test", "models.0.pricing.prompt"),
+				resource.TestCheckResourceAttr("data.aihub_models.test", "models.1.pricing.prompt", "0.00000200"),
+				resource.TestCheckResourceAttr("data.aihub_models.test", "models.1.pricing.completion", "0.000010"),
+				resource.TestCheckOutput("free_is_null", "true"),
+				resource.TestCheckOutput("max_call_usd", "0.03"),
+			),
+		}},
+	})
+}

@@ -65,7 +65,7 @@ New optional nested attribute on each model in `aihub_models.models`:
 Behavior:
 
 - Set only when the `GET /models` response has a `pricing` object for that model (OpenRouter has it).
-- Null when the endpoint does not report prices, for example OpenAI and Ollama. Check LiteLLM and vLLM during implementation.
+- Null when the endpoint does not report prices, for example OpenAI and Ollama. LiteLLM (1.115.0) and vLLM (0.35.0) do not report them either.
 - No extra request.
 
 Use case: estimate the highest cost of one agent call at plan time,
