@@ -52,6 +52,9 @@ output "base_url" {
 - `id` (String) — Container ID.
 - `base_url` (String) — OpenAI-compatible base URL, including `/v1`.
   The host is `localhost` for a unix socket, or the `tcp://` host.
+- `metrics_url` (String) — Prometheus metrics URL of the server, for example
+  `http://localhost:8000/metrics`. It is derived from `base_url`; the
+  provider does not check that it answers.
 
 ## Behavior
 

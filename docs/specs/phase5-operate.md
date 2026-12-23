@@ -103,7 +103,8 @@ Use case: estimate the highest cost of one agent call at plan time,
 
 ## Acceptance criteria
 
-- 5.1: an acceptance test with a fake Docker API checks `metrics_url` after create and after import.
+- 5.1: an acceptance test with a fake Docker API checks `metrics_url` after create and after a refresh.
+  (The resource does not support import, so there is no import test.)
   A plan after an upgrade from 0.1.0 state shows no changes.
 - 5.2: an acceptance test with a fake `/models` response checks that `pricing` is set when the response has prices and null when it does not.
   A test checks that the strings are copied without a change in precision.

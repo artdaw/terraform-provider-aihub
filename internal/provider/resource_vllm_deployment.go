@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -54,6 +55,7 @@ type vllmDeploymentModel struct {
 	Env                 types.Map    `tfsdk:"env"`
 	ReadyTimeoutSeconds types.Int64  `tfsdk:"ready_timeout_seconds"`
 	BaseURL             types.String `tfsdk:"base_url"`
+	MetricsURL          types.String `tfsdk:"metrics_url"`
 }
 
 func (r *vllmDeploymentResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -86,6 +88,8 @@ func (r *vllmDeploymentResource) Schema(_ context.Context, _ resource.SchemaRequ
 				Description: "Seconds to wait for the API after start. 0 does not wait. Default 1200."},
 			"base_url": schema.StringAttribute{Computed: true, PlanModifiers: keepS,
 				Description: "OpenAI-compatible base URL of the server, including /v1."},
+			"metrics_url": schema.StringAttribute{Computed: true, PlanModifiers: keepS,
+				Description: "Prometheus metrics URL of the server. Derived from base_url, not probed."},
 		},
 	}
 }
@@ -160,6 +164,7 @@ func (r *vllmDeploymentResource) Create(ctx context.Context, req resource.Create
 	// resource and removes the container on the next apply.
 	plan.ID = types.StringValue(id)
 	plan.BaseURL = types.StringValue(fmt.Sprintf("http://%s:%d/v1", d.HostForURL(), plan.Port.ValueInt64()))
+	plan.MetricsURL = metricsURL(plan.BaseURL)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -174,6 +179,12 @@ func (r *vllmDeploymentResource) Create(ctx context.Context, req resource.Create
 			resp.Diagnostics.AddError("vLLM server not ready", err.Error())
 		}
 	}
+}
+
+// metricsURL returns the Prometheus endpoint of the server at baseURL.
+// vLLM serves it at the root, not under /v1.
+func metricsURL(baseURL types.String) types.String {
+	return types.StringValue(strings.TrimSuffix(baseURL.ValueString(), "/v1") + "/metrics")
 }
 
 // waitReady polls GET <baseURL>/models until the server answers with a
@@ -230,7 +241,11 @@ func (r *vllmDeploymentResource) Read(ctx context.Context, req resource.ReadRequ
 	}
 	if c == nil {
 		resp.State.RemoveResource(ctx)
+		return
 	}
+	// State written before metrics_url existed gets the value here.
+	state.MetricsURL = metricsURL(state.BaseURL)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
 // Update only changes ready_timeout_seconds; every other argument forces replacement.
