@@ -34,7 +34,7 @@ terraform {
   required_providers {
     aihub = {
       source  = "registry.terraform.io/artdaw/aihub"
-      version = "~> 0.1.0"
+      version = "~> 0.2"
     }
   }
 }
