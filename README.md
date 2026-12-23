@@ -83,6 +83,8 @@ Multiple endpoints in one configuration? Use provider aliases — see
 | [`resources/aihub_agent/basic`](examples/resources/aihub_agent/basic) | One agent definition with a tool, checked against Ollama and OpenAI. |
 | [`resources/aihub_fine_tuning_job/basic`](examples/resources/aihub_fine_tuning_job/basic) | Upload training data, start an OpenAI fine-tuning job, and use the result in an agent. Paid. |
 | [`integrations/litellm`](examples/integrations/litellm) | Route an Ollama model through a LiteLLM gateway with the official LiteLLM provider. |
+| [`integrations/observability/self-hosted`](examples/integrations/observability/self-hosted) | Run vLLM with Prometheus and a Grafana dashboard on one Docker host. |
+| [`integrations/observability/openrouter`](examples/integrations/observability/openrouter) | Send a trace with the cost of every OpenRouter call to Langfuse. |
 
 ## Manage local model servers
 
@@ -176,6 +178,12 @@ for gateway routes, keys, and teams, and point an aihub provider alias at
 the gateway's `/v1` to list its models and define agents on its routes.
 See the [LiteLLM guide](docs/guides/litellm.md) and
 [`examples/integrations/litellm`](examples/integrations/litellm/main.tf).
+
+## Observability
+
+`aihub_vllm_deployment` exports `metrics_url` for Prometheus, and OpenRouter
+can send the trace and cost of every call to Langfuse and other tools.
+See the [observability guide](docs/guides/observability.md).
 
 ## Supported backends
 

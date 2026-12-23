@@ -15,6 +15,8 @@
 | [`resources/aihub_fine_tuning_job/basic`](resources/aihub_fine_tuning_job/basic) | Start an OpenAI fine-tuning job (paid) |
 | [`resources/aihub_agent/basic`](resources/aihub_agent/basic) | One agent definition on two backends |
 | [`integrations/litellm`](integrations/litellm) | Route models through a LiteLLM gateway |
+| [`integrations/observability/self-hosted`](integrations/observability/self-hosted) | vLLM metrics in Prometheus and Grafana |
+| [`integrations/observability/openrouter`](integrations/observability/openrouter) | Traces and cost of OpenRouter calls in Langfuse |
 
 The rest of this file explains in detail how the team example works.
 

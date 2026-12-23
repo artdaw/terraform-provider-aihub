@@ -54,7 +54,8 @@ output "base_url" {
   The host is `localhost` for a unix socket, or the `tcp://` host.
 - `metrics_url` (String) — Prometheus metrics URL of the server, for example
   `http://localhost:8000/metrics`. It is derived from `base_url`; the
-  provider does not check that it answers.
+  provider does not check that it answers. See the
+  [observability guide](../guides/observability.md).
 
 ## Behavior
 
