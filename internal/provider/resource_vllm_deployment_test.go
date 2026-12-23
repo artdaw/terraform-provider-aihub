@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -13,7 +14,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
@@ -160,6 +164,7 @@ func TestAccVLLMDeployment_createWaitDestroy(t *testing.T) {
 				resource.TestCheckResourceAttr("aihub_vllm_deployment.qwen", "id", "c1"),
 				resource.TestCheckResourceAttr("aihub_vllm_deployment.qwen", "image", "vllm/vllm-openai:latest"),
 				resource.TestCheckResourceAttr("aihub_vllm_deployment.qwen", "base_url", "http://127.0.0.1:"+port+"/v1"),
+				resource.TestCheckResourceAttr("aihub_vllm_deployment.qwen", "metrics_url", "http://127.0.0.1:"+port+"/metrics"),
 				func(*terraform.State) error {
 					f.mu.Lock()
 					defer f.mu.Unlock()
@@ -201,5 +206,79 @@ func TestAccVLLMDeployment_containerExitsDuringWait(t *testing.T) {
 			Config:      vllmConfig(f.srv.URL, fakeVLLM(t)),
 			ExpectError: regexp.MustCompile(`stopped \(status exited, exit code 1\)`),
 		}},
+	})
+}
+
+// noMetricsURLServer writes state as provider 0.1.0 did: without metrics_url.
+type noMetricsURLServer struct {
+	tfprotov6.ProviderServer
+}
+
+func (s noMetricsURLServer) ApplyResourceChange(ctx context.Context, req *tfprotov6.ApplyResourceChangeRequest) (*tfprotov6.ApplyResourceChangeResponse, error) {
+	resp, err := s.ProviderServer.ApplyResourceChange(ctx, req)
+	if err == nil {
+		resp.NewState, err = dropMetricsURL(ctx, s, resp.NewState)
+	}
+	return resp, err
+}
+
+func (s noMetricsURLServer) ReadResource(ctx context.Context, req *tfprotov6.ReadResourceRequest) (*tfprotov6.ReadResourceResponse, error) {
+	resp, err := s.ProviderServer.ReadResource(ctx, req)
+	if err == nil {
+		resp.NewState, err = dropMetricsURL(ctx, s, resp.NewState)
+	}
+	return resp, err
+}
+
+func dropMetricsURL(ctx context.Context, s tfprotov6.ProviderServer, state *tfprotov6.DynamicValue) (*tfprotov6.DynamicValue, error) {
+	schemas, err := s.GetProviderSchema(ctx, &tfprotov6.GetProviderSchemaRequest{})
+	if err != nil {
+		return nil, err
+	}
+	typ := schemas.ResourceSchemas["aihub_vllm_deployment"].ValueType()
+	val, err := state.Unmarshal(typ)
+	if err != nil || val.IsNull() {
+		return state, err
+	}
+	attrs := map[string]tftypes.Value{}
+	if err := val.As(&attrs); err != nil {
+		return nil, err
+	}
+	attrs["metrics_url"] = tftypes.NewValue(tftypes.String, nil)
+	dv, err := tfprotov6.NewDynamicValue(typ, tftypes.NewValue(typ, attrs))
+	return &dv, err
+}
+
+// State from 0.1.0 has no metrics_url. An upgrade fills it on refresh and plans no change.
+func TestAccVLLMDeployment_upgradeAddsMetricsURL(t *testing.T) {
+	fastPolling(t)
+	f := newFakeDocker(t)
+	port := fakeVLLM(t)
+	config := vllmConfig(f.srv.URL, port)
+	old := map[string]func() (tfprotov6.ProviderServer, error){
+		"aihub": func() (tfprotov6.ProviderServer, error) {
+			s, err := testAccProtoV6ProviderFactories["aihub"]()
+			return noMetricsURLServer{s}, err
+		},
+	}
+	resource.Test(t, resource.TestCase{
+		Steps: []resource.TestStep{
+			{
+				ProtoV6ProviderFactories: old,
+				Config:                   config,
+				Check:                    resource.TestCheckNoResourceAttr("aihub_vllm_deployment.qwen", "metrics_url"),
+			},
+			{
+				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+				Config:                   config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("aihub_vllm_deployment.qwen", "id", "c1"),
+					resource.TestCheckResourceAttr("aihub_vllm_deployment.qwen", "metrics_url", "http://127.0.0.1:"+port+"/metrics"),
+				),
+			},
+		},
 	})
 }

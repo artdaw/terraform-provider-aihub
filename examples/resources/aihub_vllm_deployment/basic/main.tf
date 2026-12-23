@@ -27,3 +27,8 @@ resource "aihub_vllm_deployment" "qwen" {
 output "base_url" {
   value = aihub_vllm_deployment.qwen.base_url
 }
+
+# Prometheus scrape URL of the server.
+output "metrics_url" {
+  value = aihub_vllm_deployment.qwen.metrics_url
+}
