@@ -44,3 +44,4 @@ All provider arguments must be known at plan time.
 ## Guides
 
 - [LiteLLM gateway routing](guides/litellm.md) — use aihub with the official LiteLLM provider.
+- [Observability](guides/observability.md) — vLLM metrics in Grafana, OpenRouter traces and cost in Langfuse.
