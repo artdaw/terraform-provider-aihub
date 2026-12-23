@@ -19,14 +19,29 @@ import urllib.request
 MAX_ROUNDS = 12  # stops a lead that keeps calling tools
 
 
-def chat(agent, messages):
+def api_key(name):
+    """Return the agent's own key if it has one, else the shared key.
+
+    OPENROUTER_AGENT_KEYS is a JSON object, {"<agent>": "<key>"}. If it is set,
+    every agent needs an entry, so that no call goes around its spend limit.
+    """
+    keys = os.environ.get("OPENROUTER_AGENT_KEYS")
+    if not keys:
+        return os.environ["OPENROUTER_API_KEY"]
+    key = json.loads(keys).get(name)
+    if not key:
+        raise SystemExit(f"OPENROUTER_AGENT_KEYS has no key for '{name}'.")
+    return key
+
+
+def chat(name, agent, messages):
     """Send the agent's spec plus the new messages to its endpoint."""
     body = dict(agent["spec"], messages=agent["spec"]["messages"] + messages)
     url = agent["base_url"].rstrip("/") + "/chat/completions"
     headers = {"Content-Type": "application/json"}
     # Send the key only to OpenRouter, never to another host.
     if urllib.parse.urlparse(url).hostname == "openrouter.ai":
-        headers["Authorization"] = "Bearer " + os.environ["OPENROUTER_API_KEY"]
+        headers["Authorization"] = "Bearer " + api_key(name)
     req = urllib.request.Request(url, json.dumps(body).encode(), headers)
     try:
         with urllib.request.urlopen(req, timeout=600) as resp:
@@ -52,7 +67,7 @@ def run_tool(team, call):
     if args.get("context"):
         prompt += "\n\n## Context\n\n" + args["context"]
     print(f"[lead -> {name}] {args['task'][:100]}", file=sys.stderr)
-    msg, finish = chat(member, [{"role": "user", "content": prompt}])
+    msg, finish = chat(name, member, [{"role": "user", "content": prompt}])
     # Reasoning models can spend all max_tokens before they write the answer.
     return msg.get("content") or f"ERROR: {name} returned no text (finish_reason={finish})."
 
@@ -60,7 +75,7 @@ def run_tool(team, call):
 def run(team, request):
     history = [{"role": "user", "content": request}]
     for _ in range(MAX_ROUNDS):
-        msg, _ = chat(team["lead"], history)
+        msg, _ = chat("lead", team["lead"], history)
         history.append(msg)
         calls = msg.get("tool_calls") or []
         if not calls:

@@ -17,6 +17,9 @@
 | [`integrations/litellm`](integrations/litellm) | Route models through a LiteLLM gateway |
 | [`integrations/observability/self-hosted`](integrations/observability/self-hosted) | vLLM metrics in Prometheus and Grafana |
 | [`integrations/observability/openrouter`](integrations/observability/openrouter) | Traces and cost of OpenRouter calls in Langfuse |
+| [`integrations/budgets/openrouter`](integrations/budgets/openrouter) | One key and daily spend limit per agent of the SMM team |
+| [`integrations/budgets/openai`](integrations/budgets/openai) | An OpenAI project with a model allow-list and a spend limit |
+| [`integrations/budgets/litellm`](integrations/budgets/litellm) | A LiteLLM team budget and a key budget |
 
 The rest of this file explains in detail how the team example works.
 
@@ -258,6 +261,8 @@ That is why the members now have limits of 3000-6000, and why the runner reports
 ## Security
 
 - Terraform reads the key from `TF_VAR_openrouter_api_key`. `team.py` reads it from `OPENROUTER_API_KEY`.
+- With `OPENROUTER_AGENT_KEYS`, each agent uses its own key and spend limit.
+  See [`integrations/budgets/openrouter`](integrations/budgets/openrouter).
 - The key is not in any file: not in the `.tf` files, not in the state, and not in `team.json`.
   Terraform does not save provider settings in the state.
 - `team.py` adds the `Authorization` header only when the host is `openrouter.ai`.

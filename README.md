@@ -85,6 +85,9 @@ Multiple endpoints in one configuration? Use provider aliases — see
 | [`integrations/litellm`](examples/integrations/litellm) | Route an Ollama model through a LiteLLM gateway with the official LiteLLM provider. |
 | [`integrations/observability/self-hosted`](examples/integrations/observability/self-hosted) | Run vLLM with Prometheus and a Grafana dashboard on one Docker host. |
 | [`integrations/observability/openrouter`](examples/integrations/observability/openrouter) | Send a trace with the cost of every OpenRouter call to Langfuse. |
+| [`integrations/budgets/openrouter`](examples/integrations/budgets/openrouter) | One OpenRouter key with a daily spend limit for each agent of the SMM team. |
+| [`integrations/budgets/openai`](examples/integrations/budgets/openai) | An OpenAI project with one allowed model and a hard monthly spend limit. |
+| [`integrations/budgets/litellm`](examples/integrations/budgets/litellm) | A LiteLLM team budget and a key with a daily budget for one agent. |
 
 ## Manage local model servers
 
@@ -185,6 +188,12 @@ See the [LiteLLM guide](docs/guides/litellm.md) and
 can send the trace and cost of every call to Langfuse and other tools.
 See the [observability guide](docs/guides/observability.md).
 
+## Budgets and access
+
+Spend limits, keys and allowed models belong to the vendor or gateway that
+bills the calls. The [budgets and access guide](docs/guides/budgets-and-access.md)
+combines aihub with the official OpenRouter, OpenAI and LiteLLM providers.
+
 ## Supported backends
 
 | Backend   | base_url                              | Auth        |
@@ -209,7 +218,7 @@ Anything else speaking the OpenAI wire format: pass its base URL.
       resolved against any backend
 - [x] **Phase 4** — `aihub_fine_tuning_job` resource (OpenAI fine-tuning API);
       LiteLLM gateway routing with the official `BerriAI/litellm` provider
-- [ ] **Phase 5** — operate: `metrics_url` on `aihub_vllm_deployment`, model prices
+- [x] **Phase 5** — operate: `metrics_url` on `aihub_vllm_deployment`, model prices
       in `aihub_models`, and guides for observability (Prometheus, Grafana, Langfuse)
       and for budgets and access with the official OpenRouter, OpenAI and LiteLLM
       providers ([spec](docs/specs/phase5-operate.md))

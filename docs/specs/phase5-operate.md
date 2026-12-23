@@ -9,7 +9,7 @@ Phases 1-4 create AI endpoints and agents. Phase 5 helps users run them:
 - limit spend;
 - control who can use which model.
 
-Status: proposed. Nothing in this spec is implemented.
+Status: implemented.
 
 ## Principle: integrate, don't duplicate
 

@@ -10,3 +10,8 @@ output "team" {
     }
   })
 }
+
+output "models" {
+  description = "Model of each agent, for example to limit an API key to them."
+  value       = merge({ for k, m in local.members : k => m.model }, { lead = local.lead.model })
+}
